@@ -1,0 +1,8 @@
+.env*
+*.pem
+*.key
+*ServiceAccount*.json
+*credentials*.json
+.venv/
+__pycache__/
+*.pyc

@@ -1,0 +1,33 @@
+name: NLP and Laravel integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt && python -m unittest -v
+      - uses: actions/checkout@v4
+        with:
+          repository: SHAFIEEJAD/easy-research-backend-refactored-v2
+          ref: 282d462716264e4ed878503e28aa67db6b1e4951
+          path: backend
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+      - run: composer install --working-dir=backend --no-interaction
+      - name: Exercise actual Laravel client over TLS
+        run: |
+          set -eu
+          export BACKEND_DIR="$PWD/backend"
+          export NLP_SERVICE_SECRET="$(openssl rand -hex 32)"
+          openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost' -keyout "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/cert.pem"
+          export CERT="$RUNNER_TEMP/cert.pem" KEY="$RUNNER_TEMP/key.pem"
+          python -c "import os; from app import create_app; from test_service import FakeProvider; create_app(FakeProvider).run(port=9443, ssl_context=(os.environ['CERT'], os.environ['KEY']))" &
+          trap 'kill $!' EXIT
+          for attempt in {1..30}; do curl -s --cacert "$CERT" https://localhost:9443/translate >/dev/null && break; sleep 1; done
+          php -d curl.cainfo="$CERT" -d openssl.cafile="$CERT" integration.php
