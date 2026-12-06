@@ -4,6 +4,7 @@ umask 077
 : "${NLP_SERVICE_SECRET:?}"
 [ "${#NLP_SERVICE_SECRET}" -ge 32 ] || exit 1
 case "${TRANSLATION_PROVIDER:-google}" in
+  offline) ;;
   azure) : "${AZURE_TRANSLATOR_KEY:?}" ;;
   google) : "${GOOGLE_CLOUD_PROJECT:?}" ;;
   *) exit 1 ;;

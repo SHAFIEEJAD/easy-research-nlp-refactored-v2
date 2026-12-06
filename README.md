@@ -17,3 +17,9 @@ Use Python 3.12. Create and activate a virtual environment and run `python -m pi
 Start with `waitress-serve --listen=127.0.0.1:8080 app:app` behind a private HTTPS reverse proxy. Keep debug off. Set provider quotas and budget alerts. The process permits 30 authorized requests per minute across callers. Use a shared gateway quota when running multiple processes or replicas.
 
 Run `python -m unittest -v`. CI also exercises the published Laravel client over HTTPS against this service with a fake provider. It does not need Google credentials. This repository publishes source only.
+
+## Offline Docker provider
+
+Set TRANSLATION_PROVIDER=offline. The image downloads checksum-pinned [Argos models](https://github.com/argosopentech/argospm-index) during build and uses CTranslate2 on CPU. No provider credentials or runtime downloads. English goes directly to Arabic. French goes through English. Source selection uses word frequencies and an Arabic script check. Other languages are unsupported and may be misidentified. Glossary entries are machine guesses without sentence context.
+
+Run tests with the source mounted at /app and networking disabled in the built image using python -m unittest discover.

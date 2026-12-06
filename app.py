@@ -88,8 +88,9 @@ def create_app(provider_factory=GoogleProvider):
 
 
 from azure_provider import AzureProvider
+from offline import OfflineProvider
 
-app = create_app({"azure": AzureProvider, "google": GoogleProvider}[os.getenv("TRANSLATION_PROVIDER", "google")])
+app = create_app({"offline": OfflineProvider, "azure": AzureProvider, "google": GoogleProvider}[os.getenv("TRANSLATION_PROVIDER", "google")])
 
 
 @app.get("/health")
