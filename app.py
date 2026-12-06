@@ -87,4 +87,11 @@ def create_app(provider_factory=GoogleProvider):
     return app
 
 
-app = create_app()
+from azure_provider import AzureProvider
+
+app = create_app({"azure": AzureProvider, "google": GoogleProvider}[os.getenv("TRANSLATION_PROVIDER", "google")])
+
+
+@app.get("/health")
+def health():
+    return "ok"
